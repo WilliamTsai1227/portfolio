@@ -1,0 +1,297 @@
+---
+interface Props {
+  kind: 'sinopac' | 'ai-interview' | 'insight-chat' | 'zentra' | 'stock-insight';
+  title: string;
+  locale?: 'zh-Hant' | 'en';
+}
+const { kind, title, locale = 'zh-Hant' } = Astro.props;
+const id = `diagram-${kind}`;
+
+const flows: Record<Props['kind'], { zh: { label: string; meta?: string }[]; en: { label: string; meta?: string }[] }> = {
+  sinopac: {
+    zh: [
+      { label: '文件', meta: '內規與知識庫來源' },
+      { label: '知識庫 ETL', meta: '擷取、清洗、切分、Embedding' },
+      { label: 'MongoDB Vector Search', meta: 'Schema、索引與相似度檢索' },
+      { label: 'FastAPI', meta: 'RAG、Agent、非同步 API、SSE' },
+      { label: '永豐雲 Chat' },
+      { label: '側翼', meta: '使用量 ETL、RAGAS 評測、MCP Server；Azure 維運與 DaVinci 介接' },
+    ],
+    en: [
+      { label: 'Documents', meta: 'Internal policies and knowledge sources' },
+      { label: 'Knowledge ETL', meta: 'Extract, clean, chunk, embed' },
+      { label: 'MongoDB Vector Search', meta: 'Schema, indexes, similarity retrieval' },
+      { label: 'FastAPI', meta: 'RAG, agents, async APIs, SSE' },
+      { label: '永豐雲 Chat' },
+      { label: 'Alongside', meta: 'Usage ETL, RAGAS evaluation, MCP server; Azure ops and DaVinci integration' },
+    ],
+  },
+  'ai-interview': {
+    zh: [
+      { label: 'Client' },
+      { label: 'FastAPI', meta: 'SSE 進度' },
+      { label: 'PostgreSQL', meta: '業務資料與 Outbox 同一交易' },
+      { label: 'Redis / arq', meta: '重試、心跳、補投' },
+      { label: 'Workers', meta: 'STT / TTS / 評分' },
+      { label: 'S3 預簽名網址', meta: '履歷與錄音' },
+    ],
+    en: [
+      { label: 'Client' },
+      { label: 'FastAPI', meta: 'SSE progress' },
+      { label: 'PostgreSQL', meta: 'Business data and outbox in one transaction' },
+      { label: 'Redis / arq', meta: 'Retries, heartbeats, re-dispatch' },
+      { label: 'Workers', meta: 'STT / TTS / scoring' },
+      { label: 'S3 pre-signed URLs', meta: 'Resumes and recordings' },
+    ],
+  },
+  'insight-chat': {
+    zh: [
+      { label: 'User' },
+      { label: 'FastAPI + SSE', meta: 'OIDC、用量配額' },
+      { label: 'LangGraph', meta: 'Router / Tools / Analyst' },
+      { label: 'Qdrant Hybrid RAG', meta: 'dense + BM25、RRF' },
+      { label: 'PostgreSQL / MongoDB', meta: '對話與原文' },
+    ],
+    en: [
+      { label: 'User' },
+      { label: 'FastAPI + SSE', meta: 'OIDC and quotas' },
+      { label: 'LangGraph', meta: 'Router / Tools / Analyst' },
+      { label: 'Qdrant Hybrid RAG', meta: 'dense + BM25, RRF' },
+      { label: 'PostgreSQL / MongoDB', meta: 'Conversations and source documents' },
+    ],
+  },
+  zentra: {
+    zh: [
+      { label: 'REST / MCP 客戶端' },
+      { label: 'FastAPI + FastMCP', meta: '共用 schema 與派工' },
+      { label: 'Celery / Redis' },
+      { label: '隔離的 Agent 容器', meta: '非 root、資源限制、digest 版本' },
+      { label: 'PostgreSQL', meta: '版本與執行紀錄' },
+    ],
+    en: [
+      { label: 'REST / MCP clients' },
+      { label: 'FastAPI + FastMCP', meta: 'Shared schema and dispatch' },
+      { label: 'Celery / Redis' },
+      { label: 'Isolated agent container', meta: 'Non-root, resource limits, digest versions' },
+      { label: 'PostgreSQL', meta: 'Versions and run history' },
+    ],
+  },
+  'stock-insight': {
+    zh: [
+      { label: '財報來源' },
+      { label: 'SQS + ECS', meta: '分散式擷取' },
+      { label: 'S3 分階段落地' },
+      { label: 'PostgreSQL', meta: '210,000 筆財報、1,900 多家公司' },
+      { label: '新聞', meta: 'EventBridge、Lambda、Bedrock 分析' },
+    ],
+    en: [
+      { label: 'Filings' },
+      { label: 'SQS + ECS', meta: 'Distributed fetch' },
+      { label: 'Staged S3' },
+      { label: 'PostgreSQL', meta: '210,000 filings, 1,900+ companies' },
+      { label: 'News', meta: 'EventBridge, Lambda, Bedrock analysis' },
+    ],
+  },
+};
+
+const flow = flows[kind][locale === 'en' ? 'en' : 'zh'];
+---
+
+<figure class="diagram">
+  <p class="diagram-title" id={`${id}-title`}>{title}</p>
+  <ol class="diagram-flow" aria-labelledby={`${id}-title`}>
+    {flow.map((step) => (
+      <li>
+        {step.label}
+        {step.meta && <span class="step-meta">{step.meta}</span>}
+      </li>
+    ))}
+  </ol>
+  {kind === 'sinopac' && (
+    <svg viewBox="0 0 760 300" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <desc id={`${id}-desc`}>Documents flow through ETL into MongoDB Vector Search, then FastAPI RAG, SSE, and agents serve 永豐雲 Chat. Side paths cover usage ETL, RAGAS evaluation, and an MCP server.</desc>
+      <defs>
+        <marker id={`${id}-arr`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="16" y="28" width="130" height="58" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="81" y="54" text-anchor="middle" fill="var(--text)" font-size="13" font-family="var(--font-sans)">Documents</text>
+      <text x="81" y="72" text-anchor="middle" fill="var(--muted)" font-size="11">policies / files</text>
+
+      <line x1="146" y1="57" x2="186" y2="57" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+
+      <rect x="190" y="20" width="150" height="74" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="265" y="46" text-anchor="middle" fill="var(--text)" font-size="13">Knowledge ETL</text>
+      <text x="265" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">extract · clean</text>
+      <text x="265" y="80" text-anchor="middle" fill="var(--muted)" font-size="11">chunk · embed</text>
+
+      <line x1="340" y1="57" x2="380" y2="57" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+
+      <rect x="384" y="20" width="160" height="74" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="464" y="46" text-anchor="middle" fill="var(--text)" font-size="13">MongoDB</text>
+      <text x="464" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">schema + indexes</text>
+      <text x="464" y="80" text-anchor="middle" fill="var(--muted)" font-size="11">Vector Search</text>
+
+      <line x1="544" y1="57" x2="584" y2="57" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+
+      <rect x="588" y="16" width="156" height="82" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="666" y="42" text-anchor="middle" fill="var(--text)" font-size="13">FastAPI</text>
+      <text x="666" y="60" text-anchor="middle" fill="var(--muted)" font-size="11">RAG · agents</text>
+      <text x="666" y="76" text-anchor="middle" fill="var(--muted)" font-size="11">async API · SSE</text>
+
+      <line x1="666" y1="98" x2="666" y2="136" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+
+      <rect x="576" y="140" width="180" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="666" y="171" text-anchor="middle" fill="var(--text)" font-size="13">永豐雲 Chat</text>
+
+      <rect x="16" y="214" width="220" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="126" y="240" text-anchor="middle" fill="var(--text)" font-size="13">Usage-stats ETL</text>
+      <text x="126" y="258" text-anchor="middle" fill="var(--muted)" font-size="11">daily / monthly / by dept</text>
+
+      <rect x="262" y="214" width="210" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="367" y="240" text-anchor="middle" fill="var(--text)" font-size="13">RAGAS evaluation</text>
+      <text x="367" y="258" text-anchor="middle" fill="var(--muted)" font-size="11">faithfulness · recall</text>
+
+      <rect x="498" y="214" width="246" height="62" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="621" y="240" text-anchor="middle" fill="var(--text)" font-size="13">MCP server</text>
+      <text x="621" y="258" text-anchor="middle" fill="var(--muted)" font-size="11">standard interface · containerized</text>
+
+      <line x1="126" y1="214" x2="126" y2="170" stroke="var(--line-strong)" stroke-width="1.2" />
+      <line x1="126" y1="170" x2="588" y2="170" stroke="var(--line-strong)" stroke-width="1.2" />
+      <text x="300" y="162" fill="var(--muted)" font-size="11">Azure operations · DaVinci integration</text>
+    </svg>
+  )}
+
+  {kind === 'ai-interview' && (
+    <svg viewBox="0 0 760 220" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <desc id={`${id}-desc`}>FastAPI accepts requests, writes business data and an outbox to PostgreSQL in one transaction, dispatches arq workers through Redis, calls AI and speech services, stores files in S3, and streams progress with SSE.</desc>
+      <defs>
+        <marker id={`${id}-arr`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="16" y="70" width="120" height="56" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="76" y="103" text-anchor="middle" fill="var(--text)" font-size="13">Client</text>
+      <line x1="136" y1="98" x2="176" y2="98" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="180" y="62" width="140" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="250" y="92" text-anchor="middle" fill="var(--text)" font-size="13">FastAPI</text>
+      <text x="250" y="110" text-anchor="middle" fill="var(--muted)" font-size="11">SSE progress</text>
+      <line x1="320" y1="98" x2="360" y2="98" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="364" y="54" width="170" height="88" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="449" y="84" text-anchor="middle" fill="var(--text)" font-size="13">PostgreSQL</text>
+      <text x="449" y="102" text-anchor="middle" fill="var(--muted)" font-size="11">business + outbox</text>
+      <text x="449" y="118" text-anchor="middle" fill="var(--muted)" font-size="11">same transaction</text>
+      <line x1="534" y1="98" x2="574" y2="98" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="578" y="20" width="166" height="64" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="661" y="46" text-anchor="middle" fill="var(--text)" font-size="13">Redis / arq</text>
+      <text x="661" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">retry · heartbeat</text>
+      <rect x="578" y="108" width="166" height="64" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="661" y="134" text-anchor="middle" fill="var(--text)" font-size="13">Workers</text>
+      <text x="661" y="152" text-anchor="middle" fill="var(--muted)" font-size="11">STT / TTS / scoring</text>
+      <line x1="661" y1="84" x2="661" y2="108" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="180" y="160" width="364" height="44" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="362" y="187" text-anchor="middle" fill="var(--text)" font-size="13">S3 pre-signed uploads for resumes and recordings</text>
+    </svg>
+  )}
+
+  {kind === 'insight-chat' && (
+    <svg viewBox="0 0 760 230" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <desc id={`${id}-desc`}>A chat request hits FastAPI, a LangGraph router chooses tools or an analyst, Qdrant hybrid search retrieves context, PostgreSQL stores the conversation, and SSE streams the answer even if the browser disconnects.</desc>
+      <defs>
+        <marker id={`${id}-arr`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="16" y="84" width="110" height="50" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="71" y="114" text-anchor="middle" fill="var(--text)" font-size="13">User</text>
+      <line x1="126" y1="109" x2="166" y2="109" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="170" y="76" width="130" height="66" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="235" y="103" text-anchor="middle" fill="var(--text)" font-size="13">FastAPI + SSE</text>
+      <text x="235" y="121" text-anchor="middle" fill="var(--muted)" font-size="11">OIDC · quotas</text>
+      <line x1="300" y1="109" x2="340" y2="109" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="344" y="20" width="196" height="88" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="442" y="48" text-anchor="middle" fill="var(--text)" font-size="13">LangGraph</text>
+      <text x="442" y="66" text-anchor="middle" fill="var(--muted)" font-size="11">Router · Tools</text>
+      <text x="442" y="84" text-anchor="middle" fill="var(--muted)" font-size="11">Analyst</text>
+      <rect x="344" y="128" width="196" height="72" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="442" y="156" text-anchor="middle" fill="var(--text)" font-size="13">Qdrant Hybrid RAG</text>
+      <text x="442" y="174" text-anchor="middle" fill="var(--muted)" font-size="11">dense + BM25 · RRF</text>
+      <line x1="442" y1="108" x2="442" y2="128" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <line x1="540" y1="64" x2="586" y2="64" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="590" y="20" width="154" height="64" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="667" y="46" text-anchor="middle" fill="var(--text)" font-size="13">PostgreSQL</text>
+      <text x="667" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">chat · usage</text>
+      <rect x="590" y="128" width="154" height="72" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="667" y="156" text-anchor="middle" fill="var(--text)" font-size="13">MongoDB</text>
+      <text x="667" y="174" text-anchor="middle" fill="var(--muted)" font-size="11">source documents</text>
+      <line x1="540" y1="164" x2="586" y2="164" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+    </svg>
+  )}
+
+  {kind === 'zentra' && (
+    <svg viewBox="0 0 760 210" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <desc id={`${id}-desc`}>AI clients call a shared FastAPI and FastMCP gateway. Celery and Redis dispatch an isolated Docker agent, and PostgreSQL records versions and runs.</desc>
+      <defs>
+        <marker id={`${id}-arr`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="16" y="30" width="150" height="54" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="91" y="62" text-anchor="middle" fill="var(--text)" font-size="13">REST clients</text>
+      <rect x="16" y="110" width="150" height="54" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="91" y="142" text-anchor="middle" fill="var(--text)" font-size="13">MCP clients</text>
+      <line x1="166" y1="57" x2="214" y2="88" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <line x1="166" y1="137" x2="214" y2="106" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="218" y="62" width="190" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="313" y="92" text-anchor="middle" fill="var(--text)" font-size="13">FastAPI + FastMCP</text>
+      <text x="313" y="110" text-anchor="middle" fill="var(--muted)" font-size="11">shared schema / dispatch</text>
+      <line x1="408" y1="102" x2="452" y2="102" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="456" y="62" width="130" height="80" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="521" y="92" text-anchor="middle" fill="var(--text)" font-size="13">Celery</text>
+      <text x="521" y="110" text-anchor="middle" fill="var(--muted)" font-size="11">Redis queue</text>
+      <line x1="586" y1="102" x2="628" y2="102" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="632" y="24" width="112" height="70" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="688" y="54" text-anchor="middle" fill="var(--text)" font-size="13">Agent</text>
+      <text x="688" y="72" text-anchor="middle" fill="var(--muted)" font-size="11">isolated box</text>
+      <rect x="632" y="114" width="112" height="70" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="688" y="144" text-anchor="middle" fill="var(--text)" font-size="13">Postgres</text>
+      <text x="688" y="162" text-anchor="middle" fill="var(--muted)" font-size="11">digest · runs</text>
+    </svg>
+  )}
+
+  {kind === 'stock-insight' && (
+    <svg viewBox="0 0 760 210" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      <desc id={`${id}-desc`}>SQS dispatches filing jobs to ECS, data lands in S3 and then PostgreSQL. News flows through EventBridge and Lambda into a Bedrock analysis pipeline.</desc>
+      <defs>
+        <marker id={`${id}-arr`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="16" y="40" width="120" height="56" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="76" y="73" text-anchor="middle" fill="var(--text)" font-size="13">Filings</text>
+      <line x1="136" y1="68" x2="176" y2="68" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="180" y="32" width="150" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="255" y="62" text-anchor="middle" fill="var(--text)" font-size="13">SQS + ECS</text>
+      <text x="255" y="80" text-anchor="middle" fill="var(--muted)" font-size="11">distributed fetch</text>
+      <line x1="330" y1="68" x2="370" y2="68" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="374" y="32" width="150" height="72" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="449" y="62" text-anchor="middle" fill="var(--text)" font-size="13">S3 stages</text>
+      <text x="449" y="80" text-anchor="middle" fill="var(--muted)" font-size="11">raw to curated</text>
+      <line x1="524" y1="68" x2="564" y2="68" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="568" y="32" width="176" height="72" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="656" y="62" text-anchor="middle" fill="var(--text)" font-size="13">PostgreSQL</text>
+      <text x="656" y="80" text-anchor="middle" fill="var(--muted)" font-size="11">210,000 filings</text>
+      <rect x="16" y="136" width="120" height="50" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="76" y="166" text-anchor="middle" fill="var(--text)" font-size="13">News</text>
+      <line x1="136" y1="161" x2="176" y2="161" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="180" y="128" width="344" height="66" rx="10" fill="var(--bg-elevated)" stroke="var(--line-strong)" />
+      <text x="352" y="158" text-anchor="middle" fill="var(--text)" font-size="13">EventBridge + Lambda + Bedrock</text>
+      <text x="352" y="176" text-anchor="middle" fill="var(--muted)" font-size="11">news analysis pipeline</text>
+      <line x1="524" y1="161" x2="564" y2="161" stroke="var(--accent)" stroke-width="1.6" marker-end={`url(#${id}-arr)`} />
+      <rect x="568" y="128" width="176" height="66" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="656" y="158" text-anchor="middle" fill="var(--text)" font-size="13">Insights</text>
+      <text x="656" y="176" text-anchor="middle" fill="var(--muted)" font-size="11">ready for products</text>
+    </svg>
+  )}
+</figure>

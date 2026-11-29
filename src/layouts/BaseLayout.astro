@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { SITE, canonicalFor, type Content } from '../i18n/content';
+
+interface Props {
+  content: Content;
+}
+
+const { content } = Astro.props;
+const canonical = canonicalFor(content.locale);
+const zhUrl = canonicalFor('zh-Hant');
+const enUrl = canonicalFor('en');
+const ogImage = `${SITE.origin}${SITE.base}og.png`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: '蔡廷威',
+  alternateName: ['William Tsai', 'William 廷威'],
+  jobTitle: 'AI Backend Engineer',
+  worksFor: {
+    '@type': 'Organization',
+    name: '永豐商業銀行',
+    alternateName: 'SinoPac Bank',
+  },
+  email: `mailto:${SITE.email}`,
+  url: zhUrl,
+  sameAs: [SITE.githubPrimary, SITE.githubSecondary],
+  knowsLanguage: ['zh-Hant', 'en'],
+};
+const themeScript = `(function(){try{var t=localStorage.getItem('portfolio-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}})();`;
+---
+<!doctype html>
+<html lang={content.htmlLang} dir={content.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={themeScript}></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={content.seoDescription} />
+    <meta name="author" content="蔡廷威 William Tsai" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{content.seoTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="zh-Hant" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={content.locale === 'en' ? 'en_US' : 'zh_TW'} />
+    <meta property="og:locale:alternate" content={content.locale === 'en' ? 'zh_TW' : 'en_US'} />
+    <meta property="og:title" content={content.seoTitle} />
+    <meta property="og:description" content={content.seoDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={content.ogAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={content.seoTitle} />
+    <meta name="twitter:description" content={content.seoDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href={`${SITE.base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{content.skip}</a>
+    <slot />
+  </body>
+</html>

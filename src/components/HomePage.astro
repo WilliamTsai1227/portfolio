@@ -1,0 +1,220 @@
+---
+import { SITE, pathFor, type Content } from '../i18n/content';
+import Diagrams from './Diagrams.astro';
+
+interface Props {
+  content: Content;
+}
+
+const { content } = Astro.props;
+const hashHref = (id: string) => pathFor(content.locale, `#${id}`);
+const diagramKind = {
+  'ai-interview': 'ai-interview',
+  'insight-chat': 'insight-chat',
+  zentra: 'zentra',
+  'stock-insight': 'stock-insight',
+} as const;
+---
+
+<div class="layout">
+  <header class="rail">
+    <div class="rail-inner">
+      <div class="rail-top">
+        <div class="identity">
+          <h1>{content.name}</h1>
+          <p class="aka">{content.nameSecondary}</p>
+          <p class="role">{content.role}</p>
+          <p class="meta">{content.companyShort}</p>
+          <p class="meta">{content.availability}</p>
+        </div>
+        <p class="one-liner" style="margin-top: 1.25rem;">{content.oneLiner}</p>
+        <nav class="nav-links" aria-label={content.locale === 'en' ? 'Page sections' : '頁面區塊'}>
+          {content.nav.map((item) => (
+            <a href={hashHref(item.id)}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
+
+      <div>
+        <div class="rail-links">
+          <a href={`mailto:${SITE.email}`}>{content.emailLabel}</a>
+          <a href={SITE.githubPrimary} rel="me">{content.githubPrimaryLabel}</a>
+          <a href={SITE.githubSecondary} rel="me">{content.githubSecondaryLabel}</a>
+          <span class="resume-placeholder" title={content.resumeNote}>{content.resumePending}</span>
+        </div>
+        <div class="rail-tools" style="margin-top: 0.9rem;">
+          <nav class="lang-switch" aria-label={content.locale === 'en' ? 'Language' : '語言'}>
+            <a href={pathFor('zh-Hant')} lang="zh-Hant" aria-current={content.locale === 'zh-Hant' ? 'page' : undefined}>中文</a>
+            <a href={pathFor('en')} lang="en" aria-current={content.locale === 'en' ? 'page' : undefined}>EN</a>
+          </nav>
+          <button class="tool-btn" type="button" data-theme-toggle data-label-light={content.themeToLight} data-label-dark={content.themeToDark}>
+            {content.themeDark}
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="content">
+    <div class="content-inner">
+      <section id="about" aria-labelledby="about-title">
+        <p class="kicker">{content.about.kicker}</p>
+        <h2 id="about-title">{content.about.title}</h2>
+        <div class="prose">
+          {content.about.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      </section>
+
+      <section id="impact" aria-labelledby="impact-title">
+        <p class="kicker">{content.impact.kicker}</p>
+        <h2 id="impact-title">{content.impact.title}</h2>
+        <div class="impact-grid">
+          {content.impact.items.map((item) => (
+            <article class="impact-card">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="work" aria-labelledby="work-title">
+        <p class="kicker">{content.work.kicker}</p>
+        <h2 id="work-title">{content.work.title}</h2>
+        <article class="panel">
+          <p class="period">{content.work.role} · {content.work.period}</p>
+          <p class="work-lead">{content.work.lead}</p>
+          <ul class="bullets">
+            {content.work.bullets.map((item) => <li>{item}</li>)}
+          </ul>
+          <ul class="tags" aria-label={content.locale === 'en' ? 'Technologies' : '使用技術'}>
+            {content.work.stack.map((tag) => <li>{tag}</li>)}
+          </ul>
+          <Diagrams kind="sinopac" title={content.work.diagramTitle} locale={content.locale} />
+          <p class="caption">{content.work.diagramCaption}</p>
+        </article>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <p class="kicker">{content.projects.kicker}</p>
+        <h2 id="projects-title">{content.projects.title}</h2>
+        <p class="work-lead">{content.projects.intro}</p>
+        {content.projects.items.map((project) => (
+          <article class="project" id={project.id}>
+            <div class="project-head">
+              <div>
+                <h3>{project.name}</h3>
+                <p class="tagline">{project.tagline}</p>
+              </div>
+            </div>
+            <p class="desc" style="margin-top: 0.7rem;">{project.description}</p>
+            <ul class="bullets" style="margin-top: 0.8rem;">
+              {project.bullets.map((item) => <li>{item}</li>)}
+            </ul>
+            <ul class="tags" aria-label={content.locale === 'en' ? 'Technologies' : '使用技術'}>
+              {project.stack.map((tag) => <li>{tag}</li>)}
+            </ul>
+            <div class="project-links">
+              <a href={project.repo}>{content.projects.source} ↗</a>
+              {project.live && <a href={project.live} rel="noopener">{content.projects.live} ↗</a>}
+            </div>
+            <Diagrams kind={diagramKind[project.id]} title={project.diagramTitle} locale={content.locale} />
+          </article>
+        ))}
+      </section>
+
+      <section id="stack" aria-labelledby="stack-title">
+        <p class="kicker">{content.stack.kicker}</p>
+        <h2 id="stack-title">{content.stack.title}</h2>
+        {content.stack.groups.map((group) => (
+          <div class="stack-group">
+            <h3>{group.name}</h3>
+            <ul class="tags">
+              {group.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section id="experience" aria-labelledby="experience-title">
+        <p class="kicker">{content.experience.kicker}</p>
+        <h2 id="experience-title">{content.experience.title}</h2>
+        {content.experience.items.map((job) => (
+          <article class="job">
+            <p class="period">{job.period}{job.location ? ` · ${job.location}` : ''}</p>
+            <h3>{job.role}</h3>
+            <p class="job-org">{job.org}</p>
+            <p class="summary" style="margin-top: 0.7rem;">{job.summary}</p>
+            {job.bullets.length > 0 && (
+              <ul class="bullets" style="margin-top: 0.8rem;">
+                {job.bullets.map((item) => <li>{item}</li>)}
+              </ul>
+            )}
+            {job.stack && job.stack.length > 0 && (
+              <ul class="tags">
+                {job.stack.map((tag) => <li>{tag}</li>)}
+              </ul>
+            )}
+          </article>
+        ))}
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <p class="kicker">{content.contact.kicker}</p>
+        <h2 id="contact-title">{content.contact.title}</h2>
+        <p class="work-lead">{content.contact.body}</p>
+        <p class="resume-note">{content.resumeNote}</p>
+        <div class="contact-actions">
+          <a class="button primary" href={`mailto:${SITE.email}`}>{content.contact.emailCta}</a>
+          <a href={SITE.githubPrimary}>{content.githubPrimaryLabel} ↗</a>
+          <a href={SITE.githubSecondary}>{content.githubSecondaryLabel} ↗</a>
+        </div>
+      </section>
+
+      <p class="footer">{content.footer}</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  const apply = (theme: 'light' | 'dark' | null) => {
+    const root = document.documentElement;
+    if (theme === 'light' || theme === 'dark') {
+      root.dataset.theme = theme;
+    } else {
+      delete root.dataset.theme;
+    }
+    const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    if (!button) return;
+    const effective =
+      theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = effective === 'dark' ? 'light' : 'dark';
+    button.setAttribute('aria-label', next === 'light' ? button.dataset.labelLight ?? '' : button.dataset.labelDark ?? '');
+    button.textContent = effective === 'dark' ? (button.dataset.labelDark ? 'Light' : '淺色') : (button.dataset.labelLight ? 'Dark' : '深色');
+    // Use the visible short labels already in the DOM convention: show the theme you can switch TO
+    const isZh = document.documentElement.lang.startsWith('zh');
+    button.textContent = effective === 'dark' ? (isZh ? '淺色' : 'Light') : (isZh ? '深色' : 'Dark');
+  };
+
+  const stored = (() => {
+    try {
+      const value = localStorage.getItem('portfolio-theme');
+      return value === 'light' || value === 'dark' ? value : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  apply(stored);
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const current =
+      document.documentElement.dataset.theme ??
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('portfolio-theme', next);
+    } catch {}
+    apply(next);
+  });
+</script>
