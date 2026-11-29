@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "id": "ai-interview",
+      "html": "<details><summary>技術主管閱讀：架構、取捨與驗證 <span aria-hidden=\"true\">＋</span></summary><div class=\"project-grid\"><div><h4>AI Interview / 工程設計</h4><p class=\"project-tagline\">把履歷分析、模擬面試與回饋，整合成完整求職練習流程。</p><p>為求職者設計的 AI 面試練習產品，涵蓋履歷解析、職缺分析、題目生成、語音面試、評分報告與互動履歷改寫。</p><ul class=\"tags\" aria-label=\"專案技術\"><li>Python / FastAPI</li><li>PostgreSQL</li><li>Redis / arq</li><li>語音 AI</li><li>Docker / k3s</li></ul><a class=\"text-link\" href=\"https://github.com/WilliamTsai1227/AI_Interview\">瀏覽原始碼 ↗</a></div><div class=\"project-insights\"><div><span>MY CONTRIBUTION / 本人貢獻</span><h4>從產品流程到雲端部署，全程實作。</h4><p>獨立負責產品流程與系統架構設計、前後端開發、測試、部署及上雲端，整合 AI 分析、語音互動與背景任務處理。</p></div><div><span>ENGINEERING HIGHLIGHT / 工程亮點</span><h4>長任務可靠性與狀態一致性</h4><p>針對履歷解析與面試報告等長任務，實作任務補投、去重與重試機制；以交易鎖與狀態版本處理操作競態，讓流程推進有明確依據。</p></div></div></div><div class=\"detail-grid\"><section><h4>架構與資料流</h4><p>FastAPI → asyncpg / PostgreSQL → Outbox → Redis / arq workers → AI 與語音服務。SSE 傳遞進度，S3 相容儲存透過預簽名 URL 處理履歷與錄音。</p><p>OpenAI 結構化輸出、STT / TTS、即時對談與 token quota，支援多步驟的面試流程。</p></section><section><h4>取捨與能力邊界</h4><p>題目去重使用 n-gram Jaccard，並非向量檢索。pgvector 欄位及索引不等於完整 RAG。Redis semaphore 採 fail-open：依賴故障時偏向保持服務，但限制可能失效。</p></section><section><h4>實作、測試與部署</h4><p>獨立完成設計、開發、測試與雲端部署。原始碼含 pytest 測試程式、Docker Compose 與 k3s 滾動更新配置，分離 interactive / default workers。</p><p class=\"caveat\">本作品集整理未重跑專案測試；不以部署配置宣稱零停機或 SLA。</p></section><section><h4>原始碼閱讀路徑</h4><ul class=\"source-list\"><li><code>backend/app/workers/queue.py</code></li><li><code>backend/app/workers/main.py</code></li><li><code>backend/app/modules/interviews/service.py</code></li><li><code>deploy/k3s/</code></li></ul></section></div></details>",
+      "name": "AI Interview",
+      "subtitle": "AI 語音面試練習",
+      "description": "整合履歷與職缺分析、語音模擬面試及回饋報告，讓求職者依目標職缺進行練習。",
+      "contribution": "串接題目生成、語音作答與評分流程，並設計背景任務、失敗重試及進度追蹤機制。",
+      "screenshot": {
+        "src": null,
+        "alt": "AI Interview 模擬面試或回饋報告畫面",
+        "caption": "模擬面試或回饋報告"
+      }
+    },
+    {
+      "id": "insight-chat",
+      "html": "<details><summary>技術主管閱讀：架構、取捨與驗證 <span aria-hidden=\"true\">＋</span></summary><div class=\"project-grid\"><div><h4>Insight Chat / 工程設計</h4><p class=\"project-tagline\">讓金融資料檢索與 AI 分析，成為可延續的研究對話。</p><p>整合金融資料檢索與 AI 分析的對話工具，透過多階段 Agent 流程取得相關資料、組織上下文並串流產生回答。</p><ul class=\"tags\" aria-label=\"專案技術\"><li>Python / FastAPI</li><li>LangGraph</li><li>Qdrant / Hybrid RAG</li><li>PostgreSQL</li><li>AWS</li></ul><a class=\"text-link\" href=\"https://github.com/WilliamTsai1227/Stock-Insight-Chat\">瀏覽原始碼 ↗</a></div><div class=\"project-insights\"><div><span>MY CONTRIBUTION / 本人貢獻</span><h4>從產品流程到雲端部署，全程實作。</h4><p>獨立負責產品與架構設計、開發、測試及雲端部署，涵蓋混合檢索、Agent 對話、登入驗證、用量管理與資料同步。</p></div><div><span>ENGINEERING HIGHLIGHT / 工程亮點</span><h4>檢索品質與對話連續性</h4><p>整合關鍵字與語意檢索，搭配時間及股票條件篩選；將回答生成與瀏覽器連線分離，斷線後仍可完成當輪生成並保存對話。</p></div></div></div><div class=\"detail-grid\"><section><h4>架構與資料流</h4><p>MongoDB 儲存原文、Qdrant 支援檢索、PostgreSQL 保存對話。Lambda / EventBridge 增量同步，以確定性 UUID 與 upsert 處理重複寫入。</p><p>Google OAuth / OIDC 登入，JWT refresh rotation 與 reuse 偵測處理更新憑證。</p></section><section><h4>取捨與能力邊界</h4><p>背景 task 不是持久佇列；能處理瀏覽器斷線，不保證進程崩潰後恢復。用量以原子操作累加，但允許當輪超額，不宣稱零超扣。</p></section><section><h4>實作、測試與部署</h4><p>獨立完成設計、開發、測試與雲端部署。原始碼含 MCP client 設定、HTTPS、工具命名與敏感端點隱藏的測試；部署素材記載 EC2、S3、RDS 與 Docker Compose。</p><p class=\"caveat\">本次未重跑專案測試，也未重新驗證歷史線上服務，因此不提供「立即試用」連結或可用性承諾。</p></section><section><h4>原始碼閱讀路徑</h4><ul class=\"source-list\"><li><code>app/backend/agent/chat.py</code></li><li><code>app/backend/tools/qdrant_hybrid.py</code></li><li><code>app/backend/api/chat.py</code></li><li><code>app/backend/module/usage_quota.py</code></li></ul></section></div></details>",
+      "name": "Insight Chat",
+      "subtitle": "金融資料研究對話工具",
+      "description": "結合金融資料檢索與 AI 分析，讓使用者透過對話查詢資料、閱讀分析內容並追溯引用來源。",
+      "contribution": "建置資料同步、混合檢索與 AI 工作流，整合串流回應、會員認證及用量管理。",
+      "screenshot": {
+        "src": null,
+        "alt": "Insight Chat 帶來源引用的對話結果畫面",
+        "caption": "帶來源引用的對話結果"
+      }
+    },
+    {
+      "id": "zentra",
+      "html": "<details><summary>技術主管閱讀：架構、取捨與驗證 <span aria-hidden=\"true\">＋</span></summary><div class=\"project-grid\"><div><h4>Zentra / 工程設計</h4><p class=\"project-tagline\">把容器化 Agent，轉為可透過 REST 與 MCP 呼叫的服務。</p><p>此個人專案定位為單租戶、執行受信任程式碼的內部工具，整合版本註冊、執行派工、容器生命週期與事件追蹤，讓應用透過共同介面呼叫 Agent。</p><ul class=\"tags\" aria-label=\"專案技術\"><li>Python / FastAPI</li><li>FastMCP</li><li>Celery / Redis</li><li>OCI / Docker</li><li>LangGraph SDK</li></ul><a class=\"text-link\" href=\"https://github.com/William9998/Zentra\">瀏覽原始碼 ↗</a></div><div class=\"project-insights\"><div><span>MY CONTRIBUTION / 本人貢獻</span><h4>從產品流程到雲端部署，全程實作。</h4><p>獨立負責平台設計、開發、測試、部署及上雲端，實作 REST / MCP 介面、Python SDK、容器 runtime、執行事件與用量紀錄。</p></div><div><span>ENGINEERING HIGHLIGHT / 工程亮點</span><h4>統一介面與執行可追溯性</h4><p>讓 REST 與 MCP 共用輸入驗證及派工流程，以映像 digest 追溯版本；實作容器資源限制與事件序號，清楚界定受信任程式碼的執行邊界。</p></div></div></div><div class=\"detail-grid\"><section><h4>架構與資料流</h4><p>FastAPI / FastMCP → start_run → PostgreSQL / Redis / Celery → Docker driver → Agent runtime。支援常駐容器派工，不是每次呼叫都新建容器。</p><p>採非 root、唯讀 rootfs、drop capabilities 與 CPU / memory / PID 限制；MCP key 限制工具可見範圍；Fernet 保護敏感資料的靜態儲存，不等同管理面登入授權。</p></section><section><h4>取捨與安全邊界</h4><p>管理 API 尚無完整全域登入 / RBAC，不適合直接公開。Docker 共用核心，不等同 VM 隔離；worker 的 Docker socket 具高權限風險。不宣稱多租戶隔離或企業級安全。</p></section><section><h4>實作、測試與部署</h4><p>獨立完成設計、開發、測試與雲端部署。原始碼具 Docker Compose 部署配置與 Locust API / MCP 壓測腳本。</p><p class=\"caveat\">未見完整 pytest 套件；本次未執行壓測，不宣稱測試覆蓋率、RPS 或 p95 成果。</p></section><section><h4>閱讀原始碼時關注</h4><ul><li>REST / MCP 共用執行入口</li><li>映像版本與 digest 驗證</li><li>容器限制與權限邊界</li><li>DB seq 與 SSE 事件回放設計</li></ul></section></div></details>",
+      "name": "Zentra",
+      "subtitle": "Agent 服務與執行平台",
+      "description": "將容器化 Agent 提供為 REST API／MCP 工具，讓 AI 應用透過一致介面呼叫與追蹤執行。",
+      "contribution": "建置版本註冊、任務派工、容器生命週期與執行紀錄管理。",
+      "screenshot": {
+        "src": null,
+        "alt": "Zentra Agent 版本或執行紀錄畫面",
+        "caption": "Agent 版本或執行紀錄"
+      }
+    }
+  ],
+  "experience": "<section class=\"section wrap\" id=\"experience\"><div class=\"section-head\"><div><p class=\"eyebrow\">03 / EXPERIENCE</p><h2>從系統驗證，<br>走向 AI 後端工程。</h2></div><p>工作實務與個人專案分開呈現。<br>保留真實貢獻，不以職稱推定主導範圍。</p></div><div class=\"job\"><p class=\"job-date\">2025.11 — 至今</p><div><h3>生成式 AI 工程師 <span>金融業</span></h3><p>參與金融業內部生成式 AI 對話與知識庫產品，負責文件 ETL、部分知識庫問答後端、使用量統計與系統整合。</p><ul><li>文件擷取、清洗、切分與 Embedding；MongoDB 檢索。</li><li>RAGAS 評估與 Azure 問題排查。</li></ul><p class=\"work-stack\">工作技術：Python / FastAPI / ETL / RAG / MongoDB / PostgreSQL / SSE / Azure</p></div></div><div class=\"job\"><p class=\"job-date\">2022.05 — 2025.03</p><div><h3>Test Engineer <span>友勁科技</span></h3><p>進行交換器功能與效能測試，透過封包分析、問題重現與研發協作，驗證修正結果。</p><p class=\"work-stack\">工作工具：Wireshark / Spirent TestCenter / SmartBits / Ixia</p></div></div></section>",
+  "approach": "<section class=\"approach\" id=\"approach\"><div class=\"wrap\"><p class=\"eyebrow\">02 / ENGINEERING MINDSET</p><h2>把邊界說清楚，<br>也是工程的一部分。</h2><div class=\"principles\"><div><span>01 — RELIABILITY</span><h3>先設想失敗，再設計流程。</h3><p>從投遞失敗、重複執行、連線中斷到狀態競態，明確區分持久任務與進程內背景工作。</p></div><div><span>02 — CONTEXT</span><h3>資料各司其職。</h3><p>把原文、檢索與對話分層；在路由與分析間控制資訊傳遞，而非把所有內容塞進上下文。</p></div><div><span>03 — EVIDENCE</span><h3>用實作支持主張。</h3><p>從原始碼看取捨，區分配置、測試腳本與已驗證成果，不把設計意圖當成效能保證。</p></div></div></div></section>",
+  "supplement": "<section class=\"supplement\"><div><p class=\"eyebrow\">MORE / DATA ENGINEERING</p><h3>Stock Insight</h3><p>資料採集、ETL 與 AWS 管線：SQS 分派、ECS 擷取財報、S3 分階段落地，再轉入 PostgreSQL；EventBridge / Lambda 處理新聞與 Bedrock 分析。</p><p class=\"caveat\">補充案例，依履歷素材整理；個人分工與程式細節尚待逐案確認。</p></div><a class=\"text-link\" href=\"https://github.com/WilliamTsai1227/stock_insight\">查看專案 ↗</a></section>"
+}
