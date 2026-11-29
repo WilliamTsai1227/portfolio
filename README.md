@@ -1,5 +1,11 @@
 # 工程作品集｜融合版
 
+## 線上網站
+
+**[開啟作品集 → https://williamtsai1227.github.io/portfolio/](https://williamtsai1227.github.io/portfolio/)**
+
+[GitHub 原始碼](https://github.com/WilliamTsai1227/portfolio)
+
 以 `editorial-dark-1440` 粗體暗色首屏為主，融合雙欄大型作品展示。React 19 / Vite 6，無外部字型下載，保留明暗切換及 reduced-motion。
 
 ## 開發與部署
@@ -13,7 +19,7 @@ npm run preview
 
 `vite.config.js` 使用相對 base，適用 GitHub Pages repo 子路徑。編輯 `src/main.jsx`、`src/style.css` 及 `src/content.json`。Node 22 建議用於正式 CI。
 
-產品封面為原創 CSS 視覺，不是產品截圖；收到實際截圖後應替換封面並移除「非產品介面」標籤。經歷與公開內容仍需本人發布前核准。`.github/workflows/pages.yml` 只供確認 repo 與發布方式後使用，由 GitHub Actions 發布至 https://williamtsai1227.github.io/portfolio/。
+產品封面為原創 CSS 視覺，不是產品截圖；收到實際截圖後應替換封面並移除「非產品介面」標籤。後續經歷與公開內容變更仍需本人發布前核准。網站已透過 `.github/workflows/pages.yml`，由 GitHub Actions 發布至 [GitHub Pages](https://williamtsai1227.github.io/portfolio/)。
 
 ## 本輪驗證
 
